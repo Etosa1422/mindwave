@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\AdminSendMail;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class AdminSendMailTest extends TestCase
@@ -24,5 +25,15 @@ class AdminSendMailTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;', $html);
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString("Line one\n<script>alert('test')</script>", $text);
+    }
+
+    public function test_admin_email_can_include_an_attachment(): void
+    {
+        $attachment = UploadedFile::fake()->create('study-guide.pdf', 20);
+        $mail = new AdminSendMail('Study guide', 'See the attached guide.', $attachment);
+
+        $mail->assertHasAttachment($attachment->getPathname(), [
+            'as' => 'study-guide.pdf',
+        ]);
     }
 }

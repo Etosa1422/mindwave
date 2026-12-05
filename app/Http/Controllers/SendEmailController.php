@@ -37,53 +37,52 @@ class SendEmailController extends Controller
 
 
     public function send(Request $request)
-{
-    $request->validate([
-        'to'      => 'required|email',
-        'subject' => 'required|string|max:255',
-        'message' => 'required|string',
-    ]);
-
-    try {
-        // Send the email
-        Mail::to($request->to)->send(new AdminSendMail(
-            $request->subject,
-            $request->message
-        ));
-
-        // Save to database
-        SentEmail::create([
-            'to'      => $request->to,
-            'subject' => $request->subject,
-            'message' => $request->message,
+    {
+        $validated = $request->validate([
+            'to' => 'required|email',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
+            'attachment' => 'nullable|file|max:10240',
         ]);
 
-        return back()->with('success', 'Email sent successfully!');
-    } catch (\Exception $e) {
-        return back()->with('error', 'Failed to send email: ' . $e->getMessage());
+        try {
+            Mail::to($validated['to'])->send(new AdminSendMail(
+                $validated['subject'],
+                $validated['message'],
+                $request->file('attachment')
+            ));
+
+            SentEmail::create([
+                'to' => $validated['to'],
+                'subject' => $validated['subject'],
+                'message' => $validated['message'],
+            ]);
+
+            return back()->with('success', 'Email sent successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to send email: ' . $e->getMessage());
+        }
     }
-}
 
+    public function sentEmails()
+    {
+        $emails = SentEmail::latest()->paginate(20);
 
+        return view('home.sent_emails', compact('emails'));
+    }
 
-public function sentEmails()
-{
-    $emails = SentEmail::latest()->paginate(20); // Paginate 20 per page
-    return view('home.sent_emails', compact('emails'));
-}
+    public function deleteSentEmail(SentEmail $sentEmail)
+    {
+        $sentEmail->delete();
 
-public function deleteSentEmail(SentEmail $sentEmail)
-{
-    $sentEmail->delete();
+        return redirect()->route('sent-emails')->with('success', 'Sent email deleted.');
+    }
 
-    return redirect()->route('sent-emails')->with('success', 'Sent email deleted.');
-}
+    public function clearSentEmails()
+    {
+        SentEmail::query()->delete();
 
-public function clearSentEmails()
-{
-    SentEmail::query()->delete();
-
-    return redirect()->route('sent-emails')->with('success', 'All sent emails cleared.');
-}
+        return redirect()->route('sent-emails')->with('success', 'All sent emails cleared.');
+    }
 
 }

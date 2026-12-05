@@ -1,93 +1,108 @@
 @include('home.header')
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-        <div class="content-wrapper">
+<main class="main-content">
+    <div class="content-wrapper">
+        <div class="mb-4">
+            <p class="text-uppercase small fw-semibold mb-1" style="color: #f97316;">Mindwave communications</p>
+            <h1 class="h3 fw-bold mb-1">Compose an email</h1>
+            <p class="text-muted mb-0">Send a branded update to your community.</p>
+        </div>
 
-            <!-- PAGE HEADER -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h3 class="fw-bold mb-0">Send Email</h3>
-                    <small class="text-muted">
-                        Compose and send an email to any recipient
-                    </small>
-                </div>
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
+        @endif
 
-             {{-- Success / Error Messages --}}
-    @if(session('success'))
-        <div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if(session('error'))
-        <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
-            {{ session('error') }}
-        </div>
-    @endif
+        @if(session('error'))
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}
+            </div>
+        @endif
 
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-lg-5">
+                <form action="{{ route('send.email.post') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
 
-            <!-- CARD -->
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 p-lg-5">
-
-                    {{-- Email Form --}}
-    <form action="{{ route('send.email.post') }}" method="POST" style="display: flex; flex-direction: column; gap: 15px;">
-        @csrf
-
-                        <div class="row g-4">
-
-                            <div class="col-lg-6">
-                                <label class="form-label fw-semibold">Recipient Email</label>
-                                <input type="email" name="to" value="{{ old('to') }}" required
-                                       class="form-control form-control-lg"
-                                       placeholder="user@email.com">
-                                         @error('to')
-                <small style="color:red;">{{ $message }}</small>
-            @enderror
-
-                            </div>
-
-                            
-                            <div class="col-lg-6">
-                                <label class="form-label fw-semibold">Subject</label>
-                                <input type="text" name="subject" value="{{ old('subject') }}" required 
-                                       class="form-control form-control-lg"
-                                       placeholder="Email subject">
-                                   
-                                         @error('subject')
-                <small style="color:red;">{{ $message }}</small>
-            @enderror
-                            </div>
-
-                           
-
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Message</label>
-                                <textarea rows="7" name="message" rows="6" required 
-                                          class="form-control"
-                                          placeholder="Write your message..."></textarea>
-
-                                          @error('message')
-                <small style="color:red;">{{ $message }}</small>
-            @enderror
-                            </div>
-
-                            <div class="col-12 text-end">
-                                <button class="btn btn-success btn-lg px-5 rounded-3">
-                                    <i class="bi bi-send me-2"></i> Send Email
-                                </button>
-                            </div>
-
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label for="to" class="form-label fw-semibold">Recipient email</label>
+                            <input
+                                id="to"
+                                type="email"
+                                name="to"
+                                value="{{ old('to') }}"
+                                class="form-control @error('to') is-invalid @enderror"
+                                placeholder="name@example.com"
+                                autocomplete="email"
+                                required
+                            >
+                            @error('to')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
-                    </form>
 
-                </div>
+                        <div class="col-12">
+                            <label for="subject" class="form-label fw-semibold">Subject</label>
+                            <input
+                                id="subject"
+                                type="text"
+                                name="subject"
+                                value="{{ old('subject') }}"
+                                class="form-control @error('subject') is-invalid @enderror"
+                                placeholder="Add a clear subject"
+                                maxlength="255"
+                                required
+                            >
+                            @error('subject')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12">
+                            <label for="message" class="form-label fw-semibold">Message</label>
+                            <textarea
+                                id="message"
+                                name="message"
+                                rows="8"
+                                class="form-control @error('message') is-invalid @enderror"
+                                placeholder="Write your message..."
+                                required
+                            >{{ old('message') }}</textarea>
+                            @error('message')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">Your message will be included in the Mindwave email template.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="attachment" class="form-label fw-semibold">Attachment <span class="text-muted fw-normal">(optional)</span></label>
+                            <input
+                                id="attachment"
+                                type="file"
+                                name="attachment"
+                                class="form-control @error('attachment') is-invalid @enderror"
+                                aria-describedby="attachment-help"
+                            >
+                            <div id="attachment-help" class="form-text">Attach one file, up to 10 MB.</div>
+                            @error('attachment')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary px-4" style="background-color: #1e3a8a; border-color: #1e3a8a;">
+                                <i class="bi bi-send me-2"></i>Send email
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
-
         </div>
-    </main>
-
+    </div>
+</main>
 </div>
 
 @include('home.footer')
