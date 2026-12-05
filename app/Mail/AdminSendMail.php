@@ -23,7 +23,9 @@ class AdminSendMail extends Mailable
     {
         return $this->subject($this->subjectLine)
                     ->view('emails.admin-send')
+                    ->text('emails.admin-send-text')
                     ->with([
+                        'subjectLine' => $this->subjectLine,
                         'bodyMessage' => $this->bodyMessage
                     ]);
     }
