@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller; // ✅ Import base Controller
 use App\Mail\AdminSendMail;
 use App\Models\SentEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 
 class SendEmailController extends Controller
 {
@@ -35,32 +35,57 @@ class SendEmailController extends Controller
     //     }
     // }
 
-
     public function send(Request $request)
     {
         $validated = $request->validate([
-            'to' => 'required|email',
+            'to' => 'required|string|max:10000',
             'subject' => 'required|string|max:255',
             'message' => 'required|string',
             'attachment' => 'nullable|file|max:10240',
         ]);
 
+        $recipients = preg_split('/[\s,;]+/', $validated['to'], -1, PREG_SPLIT_NO_EMPTY);
+
+        if ($recipients === []) {
+            return back()
+                ->withErrors(['to' => 'Enter at least one recipient email address.'])
+                ->withInput();
+        }
+
+        foreach ($recipients as $recipient) {
+            if (Validator::make(['recipient' => $recipient], ['recipient' => 'required|email'])->fails()) {
+                return back()
+                    ->withErrors(['to' => 'Enter valid email addresses, separated by commas or new lines.'])
+                    ->withInput();
+            }
+        }
+
+        $sentCount = 0;
+
         try {
-            Mail::to($validated['to'])->send(new AdminSendMail(
-                $validated['subject'],
-                $validated['message'],
-                $request->file('attachment')
-            ));
+            foreach ($recipients as $recipient) {
+                Mail::to($recipient)->send(new AdminSendMail(
+                    $validated['subject'],
+                    $validated['message'],
+                    $request->file('attachment')
+                ));
 
-            SentEmail::create([
-                'to' => $validated['to'],
-                'subject' => $validated['subject'],
-                'message' => $validated['message'],
-            ]);
+                SentEmail::create([
+                    'to' => $recipient,
+                    'subject' => $validated['subject'],
+                    'message' => $validated['message'],
+                ]);
 
-            return back()->with('success', 'Email sent successfully!');
+                $sentCount++;
+            }
+
+            return back()->with('success', 'Email sent successfully to '.$sentCount.' recipient(s)!');
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to send email: ' . $e->getMessage());
+            $failureMessage = $sentCount > 0
+                ? "Email sent to {$sentCount} of ".count($recipients).' recipients before an error: '
+                : 'Failed to send email: ';
+
+            return back()->with('error', $failureMessage.$e->getMessage());
         }
     }
 
@@ -84,5 +109,4 @@ class SendEmailController extends Controller
 
         return redirect()->route('sent-emails')->with('success', 'All sent emails cleared.');
     }
-
 }

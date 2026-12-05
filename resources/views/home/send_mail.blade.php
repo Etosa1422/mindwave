@@ -28,20 +28,19 @@
 
                     <div class="row g-4">
                         <div class="col-12">
-                            <label for="to" class="form-label fw-semibold">Recipient email</label>
-                            <input
+                            <label for="to" class="form-label fw-semibold">Recipient emails</label>
+                            <textarea
                                 id="to"
-                                type="email"
                                 name="to"
-                                value="{{ old('to') }}"
+                                rows="3"
                                 class="form-control @error('to') is-invalid @enderror"
-                                placeholder="name@example.com"
-                                autocomplete="email"
+                                placeholder="name@example.com, another@example.com"
                                 required
-                            >
+                            >{{ old('to') }}</textarea>
                             @error('to')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <div class="form-text">Separate addresses with commas, semicolons, or new lines. Each recipient gets a separate email.</div>
                         </div>
 
                         <div class="col-12">
