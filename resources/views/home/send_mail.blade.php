@@ -44,6 +44,38 @@
                         </div>
 
                         <div class="col-12">
+                            <label for="cc" class="form-label fw-semibold">CC <span class="text-muted fw-normal">(optional)</span></label>
+                            <textarea
+                                id="cc"
+                                name="cc"
+                                rows="2"
+                                class="form-control @error('cc') is-invalid @enderror"
+                                placeholder="copy@example.com"
+                            >{{ old('cc') }}</textarea>
+                            @error('cc')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">Separate addresses with commas, semicolons, or new lines. CC recipients are included on each email.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="from_email" class="form-label fw-semibold">Send from</label>
+                            <input
+                                id="from_email"
+                                type="email"
+                                name="from_email"
+                                value="{{ old('from_email', config('mail.from.address')) }}"
+                                class="form-control @error('from_email') is-invalid @enderror"
+                                maxlength="254"
+                                placeholder="support@example.com"
+                            >
+                            @error('from_email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">Use a sender address verified with your email provider. Leave blank to use the configured default.</div>
+                        </div>
+
+                        <div class="col-12">
                             <label for="subject" class="form-label fw-semibold">Subject</label>
                             <input
                                 id="subject"

@@ -36,4 +36,19 @@ class AdminSendMailTest extends TestCase
             'as' => 'study-guide.pdf',
         ]);
     }
+
+    public function test_admin_email_can_set_a_sender_and_cc_recipients(): void
+    {
+        $mail = new AdminSendMail(
+            'Hiring update',
+            'Hello there',
+            null,
+            'hiring@example.com',
+            ['copy@example.com']
+        );
+        $mail->build();
+
+        $this->assertTrue($mail->hasFrom('hiring@example.com'));
+        $mail->assertHasCc('copy@example.com');
+    }
 }

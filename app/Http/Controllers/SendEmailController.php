@@ -39,12 +39,15 @@ class SendEmailController extends Controller
     {
         $validated = $request->validate([
             'to' => 'required|string|max:10000',
+            'cc' => 'nullable|string|max:10000',
+            'from_email' => 'nullable|email|max:254',
             'subject' => 'required|string|max:255',
             'message' => 'required|string',
             'attachment' => 'nullable|file|max:10240',
         ]);
 
         $recipients = preg_split('/[\s,;]+/', $validated['to'], -1, PREG_SPLIT_NO_EMPTY);
+        $ccRecipients = preg_split('/[\s,;]+/', $validated['cc'] ?? '', -1, PREG_SPLIT_NO_EMPTY);
 
         if ($recipients === []) {
             return back()
@@ -60,6 +63,15 @@ class SendEmailController extends Controller
             }
         }
 
+        foreach ($ccRecipients as $ccRecipient) {
+            if (Validator::make(['recipient' => $ccRecipient], ['recipient' => 'required|email'])->fails()) {
+                return back()
+                    ->withErrors(['cc' => 'Enter valid CC email addresses, separated by commas or new lines.'])
+                    ->withInput();
+            }
+        }
+
+        $fromEmail = $validated['from_email'] ?? config('mail.from.address');
         $sentCount = 0;
 
         try {
@@ -67,7 +79,9 @@ class SendEmailController extends Controller
                 Mail::to($recipient)->send(new AdminSendMail(
                     $validated['subject'],
                     $validated['message'],
-                    $request->file('attachment')
+                    $request->file('attachment'),
+                    $fromEmail,
+                    $ccRecipients
                 ));
 
                 SentEmail::create([

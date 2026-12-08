@@ -14,12 +14,21 @@ class AdminSendMail extends Mailable
     public $subjectLine;
     public $bodyMessage;
     protected ?UploadedFile $attachment;
+    protected ?string $fromEmail;
+    protected array $ccRecipients;
 
-    public function __construct($subjectLine, $bodyMessage, ?UploadedFile $attachment = null)
-    {
+    public function __construct(
+        $subjectLine,
+        $bodyMessage,
+        ?UploadedFile $attachment = null,
+        ?string $fromEmail = null,
+        array $ccRecipients = []
+    ) {
         $this->subjectLine = $subjectLine;
         $this->bodyMessage = $bodyMessage;
         $this->attachment = $attachment;
+        $this->fromEmail = $fromEmail;
+        $this->ccRecipients = $ccRecipients;
     }
 
     public function build()
@@ -31,6 +40,14 @@ class AdminSendMail extends Mailable
                 'subjectLine' => $this->subjectLine,
                 'bodyMessage' => $this->bodyMessage,
             ]);
+
+        if ($this->fromEmail !== null) {
+            $mail->from($this->fromEmail, config('mail.from.name'));
+        }
+
+        if ($this->ccRecipients !== []) {
+            $mail->cc($this->ccRecipients);
+        }
 
         if ($this->attachment !== null) {
             $mail->attach($this->attachment->getPathname(), [
