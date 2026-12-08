@@ -14,20 +14,20 @@ class AdminSendMail extends Mailable
     public $subjectLine;
     public $bodyMessage;
     protected ?UploadedFile $attachment;
-    protected ?string $fromEmail;
+    protected ?string $replyToEmail;
     protected array $ccRecipients;
 
     public function __construct(
         $subjectLine,
         $bodyMessage,
         ?UploadedFile $attachment = null,
-        ?string $fromEmail = null,
+        ?string $replyToEmail = null,
         array $ccRecipients = []
     ) {
         $this->subjectLine = $subjectLine;
         $this->bodyMessage = $bodyMessage;
         $this->attachment = $attachment;
-        $this->fromEmail = $fromEmail;
+        $this->replyToEmail = $replyToEmail;
         $this->ccRecipients = $ccRecipients;
     }
 
@@ -41,8 +41,8 @@ class AdminSendMail extends Mailable
                 'bodyMessage' => $this->bodyMessage,
             ]);
 
-        if ($this->fromEmail !== null) {
-            $mail->from($this->fromEmail, config('mail.from.name'));
+        if ($this->replyToEmail !== null) {
+            $mail->replyTo($this->replyToEmail, config('mail.from.name'));
         }
 
         if ($this->ccRecipients !== []) {

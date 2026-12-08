@@ -18,7 +18,7 @@ class BulkEmailTest extends TestCase
         $response = $this->post(route('send.email.post'), [
             'to' => "first@example.com, second@example.com\nthird@example.com",
             'cc' => "copy@example.com\nanother-copy@example.com",
-            'from_email' => 'hiring@example.com',
+            'reply_to_email' => 'hiring@example.com',
             'subject' => 'Community update',
             'message' => 'Hello everyone',
         ]);
@@ -31,7 +31,8 @@ class BulkEmailTest extends TestCase
         Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => $mail->hasTo('third@example.com'));
         Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => $mail->hasCc('copy@example.com'));
         Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => $mail->hasCc('another-copy@example.com'));
-        Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => $mail->hasFrom('hiring@example.com'));
+        Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => $mail->hasReplyTo('hiring@example.com'));
+        Mail::assertSent(AdminSendMail::class, fn (AdminSendMail $mail) => ! $mail->hasFrom('hiring@example.com'));
         $this->assertDatabaseCount('sent_emails', 3);
     }
 

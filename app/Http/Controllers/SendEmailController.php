@@ -40,7 +40,7 @@ class SendEmailController extends Controller
         $validated = $request->validate([
             'to' => 'required|string|max:10000',
             'cc' => 'nullable|string|max:10000',
-            'from_email' => 'nullable|email|max:254',
+            'reply_to_email' => 'nullable|email|max:254',
             'subject' => 'required|string|max:255',
             'message' => 'required|string',
             'attachment' => 'nullable|file|max:10240',
@@ -71,7 +71,7 @@ class SendEmailController extends Controller
             }
         }
 
-        $fromEmail = $validated['from_email'] ?? config('mail.from.address');
+        $replyToEmail = $validated['reply_to_email'] ?? null;
         $sentCount = 0;
 
         try {
@@ -80,7 +80,7 @@ class SendEmailController extends Controller
                     $validated['subject'],
                     $validated['message'],
                     $request->file('attachment'),
-                    $fromEmail,
+                    $replyToEmail,
                     $ccRecipients
                 ));
 

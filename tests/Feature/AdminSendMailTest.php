@@ -37,7 +37,7 @@ class AdminSendMailTest extends TestCase
         ]);
     }
 
-    public function test_admin_email_can_set_a_sender_and_cc_recipients(): void
+    public function test_admin_email_can_set_a_reply_to_address_and_cc_recipients(): void
     {
         $mail = new AdminSendMail(
             'Hiring update',
@@ -48,7 +48,8 @@ class AdminSendMailTest extends TestCase
         );
         $mail->build();
 
-        $this->assertTrue($mail->hasFrom('hiring@example.com'));
+        $this->assertFalse($mail->hasFrom('hiring@example.com'));
+        $this->assertTrue($mail->hasReplyTo('hiring@example.com'));
         $mail->assertHasCc('copy@example.com');
     }
 }

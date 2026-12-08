@@ -59,20 +59,20 @@
                         </div>
 
                         <div class="col-12">
-                            <label for="from_email" class="form-label fw-semibold">Send from</label>
+                            <label for="reply_to_email" class="form-label fw-semibold">Reply-to address <span class="text-muted fw-normal">(optional)</span></label>
                             <input
-                                id="from_email"
+                                id="reply_to_email"
                                 type="email"
-                                name="from_email"
-                                value="{{ old('from_email', config('mail.from.address')) }}"
-                                class="form-control @error('from_email') is-invalid @enderror"
+                                name="reply_to_email"
+                                value="{{ old('reply_to_email') }}"
+                                class="form-control @error('reply_to_email') is-invalid @enderror"
                                 maxlength="254"
-                                placeholder="support@example.com"
+                                placeholder="hiring@example.com"
                             >
-                            @error('from_email')
+                            @error('reply_to_email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            <div class="form-text">Use a sender address verified with your email provider. Leave blank to use the configured default.</div>
+                            <div class="form-text">Replies go to this address. The email is sent from your configured address ({{ config('mail.from.address') }}), which must be authorized by your email provider.</div>
                         </div>
 
                         <div class="col-12">
